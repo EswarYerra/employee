@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.subscriptions",
     "apps.ai_chat",
     "apps.reports",
+    "apps.notifications",
 ]
 
 

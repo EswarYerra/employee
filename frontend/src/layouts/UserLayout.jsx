@@ -1,13 +1,20 @@
 // src/layouts/UserLayout.jsx
-import React, { useContext, useState } from "react";
-import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import {
   FiHome,
   FiUser,
   FiLogOut,
   FiCpu,
   FiPackage,
-  FiMenu, // 🔹 for mobile hamburger
+  FiMenu,
+  FiBell,
 } from "react-icons/fi";
 
 import "./UserLayout.css";
@@ -19,33 +26,48 @@ export default function UserLayout() {
   const location = useLocation();
   const { user } = useContext(UserContext);
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(
+    () => (typeof window !== "undefined" ? window.innerWidth >= 768 : true)
+  );
 
-  const storedUser = user || JSON.parse(localStorage.getItem("user") || "null");
+  const storedUser =
+    user || JSON.parse(localStorage.getItem("user") || "null");
 
   const handleLogout = () => {
     localStorage.clear();
-    
     window.location.replace("http://localhost:5173/");
   };
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
   const closeSidebar = () => setIsSidebarOpen(false);
 
-  // Extract AI permission safely
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsSidebarOpen(true);
+      } else {
+        setIsSidebarOpen(false);
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // ✅ AI permission (unchanged)
   const canUseAI =
     storedUser?.subscription?.can_use_ai === true ||
     storedUser?.subscription?.features?.can_use_ai === true;
 
   return (
     <div className="user-layout">
-      {/* BACKDROP for mobile */}
+      {/* BACKDROP */}
       <div
         className={`sidebar-backdrop ${isSidebarOpen ? "show" : ""}`}
         onClick={closeSidebar}
       />
 
-      {/* LEFT SIDEBAR */}
+      {/* SIDEBAR */}
       <aside className={`user-sidebar ${isSidebarOpen ? "open" : ""}`}>
         <h2 className="sidebar-title">User Panel</h2>
 
@@ -60,6 +82,17 @@ export default function UserLayout() {
             <Link to="/profile" onClick={closeSidebar}>
               <FiUser className="icon" /> Profile
             </Link>
+          </li>
+
+          {/* ✅ Notifications (FIXED, no UI change) */}
+          <li
+            className={
+              location.pathname === "/notifications" ? "active" : ""
+            }
+          >
+            <NavLink to="/notifications" onClick={closeSidebar}>
+              <FiBell className="icon" /> Notifications & Chat
+            </NavLink>
           </li>
 
           <li
@@ -82,11 +115,10 @@ export default function UserLayout() {
         </ul>
       </aside>
 
-      {/* CONTENT AREA */}
+      {/* CONTENT */}
       <main className="user-content">
         <header className="user-header">
           <div className="header-left">
-            {/* Hamburger visible only on mobile via CSS */}
             <button
               className="header-menu-btn"
               onClick={toggleSidebar}

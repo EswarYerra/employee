@@ -26,6 +26,13 @@ from .views import (
     superadmin_stats,
     
 )
+from .views_db_console import (
+    DbTablesView,
+    DbSchemaView,
+    DbRecordsView,
+    DbBulkView,
+    DbExportView,
+)
 
 # ⭐ Correct import
 from .views_tenant import TenantViewSet
@@ -88,6 +95,13 @@ urlpatterns = [
 
     # Superadmin stats
     path("superadmin/stats/", superadmin_stats),
+
+    # Superadmin DB Console
+    path("superadmin/db/tables/", DbTablesView.as_view()),
+    path("superadmin/db/schema/", DbSchemaView.as_view()),
+    path("superadmin/db/records/", DbRecordsView.as_view()),
+    path("superadmin/db/bulk/", DbBulkView.as_view()),
+    path("superadmin/db/export/", DbExportView.as_view()),
 ]
 
 # ⭐ REQUIRED

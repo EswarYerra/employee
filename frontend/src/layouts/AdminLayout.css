@@ -83,7 +83,7 @@
 /* ===== Header ===== */
 .admin-header {
   height: 80px;
-  background: #ffffff;
+  background: #003691;
   border-bottom: 1px solid #e3e6eb;
   display: flex;
   justify-content: space-between;
@@ -104,7 +104,7 @@
 .header-title {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #2f3a4d;
+  color: #ffffff;
 }
 
 /* ===== Profile Box ===== */
@@ -140,14 +140,14 @@
 /* Profile Name */
 .profile-name {
   font-weight: 600;
-  color: #0b2349;
+  color: #ffffff;
   white-space: nowrap;
 }
 
 .logout-btn {
   background: transparent;
   border: none;
-  color: #003691;
+  color: #ffffff;
   cursor: pointer;
   padding: 6px 8px;
   border-radius: 6px;
@@ -156,7 +156,7 @@
 }
 
 .logout-btn:hover {
-  background: #eef4ff;
+  background: rgba(255, 255, 255, 0.15);
 }
 
 /* ===== Main Content ===== */
@@ -228,7 +228,13 @@
   .admin-content {
     padding: 20px 16px;
   }
-}
+
+  .header-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
 
 /* Extra-small tweaks */
 @media (max-width: 480px) {
@@ -271,7 +277,7 @@
   left: 240px;
   right: 0;
   height: 80px;
-  background: #fff;
+  background: #003691;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -318,3 +324,5 @@
     display: none;
   }
 }
+
+/* (removed desktop toggle overrides; mobile uses drawer) */

@@ -1,3 +1,4 @@
+// src/layouts/AdminLayout.jsx
 import React, { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import {
@@ -7,7 +8,8 @@ import {
   Settings,
   CreditCard,
   LogOut,
-  Menu,          // 🔹 hamburger icon
+  Menu,
+  Bell,
 } from "lucide-react";
 
 import "./AdminLayout.css";
@@ -23,34 +25,50 @@ export default function AdminLayout() {
   const [userData, setUserData] = useState(null);
   const [isTenantAdmin, setIsTenantAdmin] = useState(false);
 
-useEffect(() => {
-  const token = localStorage.getItem("access");
-  if (!token) {
-    navigate("/login");
-    return;
-  }
+  // ✅ MISSING STATE (CRITICAL FIX)
+  const [isSidebarOpen, setSidebarOpen] = useState(
+    () => (typeof window !== "undefined" ? window.innerWidth >= 768 : true)
+  );
 
-  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setSidebarOpen(true);
+      } else {
+        setSidebarOpen(false);
+      }
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-  setUserData(storedUser);
-  setIsTenantAdmin(!!storedUser.is_tenant_admin);
+  useEffect(() => {
+    const token = localStorage.getItem("access");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
 
-  const name =
-    storedUser.username ||
-    `${storedUser.first_name || ""} ${storedUser.last_name || ""}`.trim() ||
-    "Admin";
+    const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
 
-  setAdminName(name);
-  setPanelName(storedUser.role_name || "Admin");
-  setPermissions(storedUser.permissions || []);
+    setUserData(storedUser);
+    setIsTenantAdmin(!!storedUser.is_tenant_admin);
 
-  const first = name.charAt(0).toUpperCase();
-  setInitial(first);
-  setAvatarColor(generateColor(first));
-}, [navigate]);
+    const name =
+      storedUser.username ||
+      `${storedUser.first_name || ""} ${storedUser.last_name || ""}`.trim() ||
+      "Admin";
 
+    setAdminName(name);
+    setPanelName(storedUser.role_name || "Admin");
+    setPermissions(storedUser.permissions || []);
 
-  // Permission checker
+    const first = name.charAt(0).toUpperCase();
+    setInitial(first);
+    setAvatarColor(generateColor(first));
+  }, [navigate]);
+
   const has = (p) => permissions.includes(p);
 
   const generateColor = (char) => {
@@ -78,75 +96,85 @@ useEffect(() => {
 
   return (
     <div className="admin-layout">
-      <aside className="admin-sidebar">
-
-        {/* 🔥 DYNAMIC PANEL NAME */}
+      <aside className={`admin-sidebar ${isSidebarOpen ? "open" : ""}`}>
         <h2 className="sidebar-title">{panelName} Panel</h2>
 
         <nav className="sidebar-nav">
-          {/* ALWAYS VISIBLE */}
           <NavLink
             to="/admin/dashboard"
-            className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+            onClick={closeSidebar}
           >
             <LayoutDashboard size={18} /> Dashboard
           </NavLink>
 
-          {/* MANAGE USERS */}
           {has("view_manage_user") && (
-  <NavLink
-    to="/admin/users"
-    className={({ isActive }) =>
-      isActive ? "nav-link active" : "nav-link"
-    }
-  >
-    <Users size={18} /> Manage Users
-  </NavLink>
-)}
+            <NavLink
+              to="/admin/users"
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+              onClick={closeSidebar}
+            >
+              <Users size={18} /> Manage Users
+            </NavLink>
+          )}
 
-{/* PLANS & BILLING (Tenant Admin only) */}
-{isTenantAdmin && (
-  <NavLink
-    to="/admin/billing"
-    className={({ isActive }) =>
-      isActive ? "nav-link active" : "nav-link"
-    }
-  >
-    <CreditCard size={18} /> Plans & Billing
-  </NavLink>
-)}
+          {isTenantAdmin && (
+            <NavLink
+              to="/admin/billing"
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+              onClick={closeSidebar}
+            >
+              <CreditCard size={18} /> Plans & Billing
+            </NavLink>
+          )}
 
+          {/* ✅ Notifications (FIXED) */}
+          <NavLink
+            to="/admin/notifications"
+            className={({ isActive }) =>
+              isActive ? "nav-link active" : "nav-link"
+            }
+            onClick={closeSidebar}
+          >
+            <Bell size={18} /> Notifications & Chat
+          </NavLink>
 
-
-
-          {/* REPORTS */}
-          {has("view_reports") ? (
+          {has("view_reports") && (
             <NavLink
               to="/admin/reports"
-              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+              onClick={closeSidebar}
             >
               <BarChart2 size={18} /> Reports
             </NavLink>
-          ) : null}
+          )}
 
-          {/* SETTINGS */}
-          {has("view_settings") ||
-          has("manage_roles") ||
-          has("manage_departments") ? (
+          {(has("view_settings") ||
+            has("manage_roles") ||
+            has("manage_departments")) && (
             <NavLink
               to="/admin/settings"
-              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+              onClick={closeSidebar}
             >
               <Settings size={18} /> Settings
             </NavLink>
-          ) : null}
+          )}
         </nav>
       </aside>
 
-      {/* 🔹 Main wrapper */}
       <div className="admin-main-wrapper">
         <header className="admin-header">
-          {/* Hamburger button (visible on mobile via CSS) */}
           <button
             className="header-menu-btn"
             onClick={toggleSidebar}

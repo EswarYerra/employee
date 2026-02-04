@@ -24,6 +24,14 @@ export default function SuperAdminLayout() {
             Dashboard
           </NavLink>
 
+          <NavLink to="/superadmin/database" className={linkClass}>
+            Database
+          </NavLink>
+
+          <NavLink to="/superadmin/notifications" className={linkClass}>
+            Notifications
+          </NavLink>
+
           <NavLink to="/superadmin/tenants" className={linkClass}>
             Tenants
           </NavLink>

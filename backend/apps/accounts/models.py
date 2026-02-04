@@ -71,6 +71,14 @@ class User(AbstractUser):
     phone = models.CharField(max_length=15, blank=True, null=True)
     department = models.ForeignKey(Department, null=True, blank=True, on_delete=models.SET_NULL)
     role = models.ForeignKey(Role, null=True, blank=True, on_delete=models.SET_NULL)
+    date_of_birth = models.DateField(null=True, blank=True)
+    manager = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="direct_reports",
+    )
 
     def __str__(self):
         return self.username
@@ -149,3 +157,26 @@ class UserInvite(models.Model):
         code = uuid.uuid4().hex
         expires_at = timezone.now() + timedelta(days=days_valid)
         return cls.objects.create(email=email, tenant=tenant, code=code, expires_at=expires_at, invited_by=invited_by)
+
+
+# ===========================
+# ✅ DB Audit Log (Superadmin)
+# ===========================
+class DbAuditLog(models.Model):
+    ACTIONS = (
+        ("create", "Create"),
+        ("update", "Update"),
+        ("delete", "Delete"),
+        ("bulk_update", "Bulk Update"),
+        ("bulk_delete", "Bulk Delete"),
+        ("export", "Export"),
+    )
+
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    table_name = models.CharField(max_length=255)
+    action = models.CharField(max_length=20, choices=ACTIONS)
+    payload = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "db_audit_log"

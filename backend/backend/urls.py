@@ -29,19 +29,7 @@ urlpatterns = [
     path("api/public/plans/",subscription_views.PublicPlanListView.as_view(),name="public-plan-list",),
     path("api/chat/", include("apps.ai_chat.urls")),
     path("api/reports/", include("apps.reports.urls")),
-
-# Additional app routes
-    path("api/documents/", include("apps.documents.urls")),
-    path("api/policies/", include("apps.policies.urls")),
-    path("api/payroll/", include("apps.payroll.urls")),
+    path("api/notifications/", include("apps.notifications.urls")),
 
 
-#documents purpose
 ]
-
-
-
-
-
-    
-

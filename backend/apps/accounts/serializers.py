@@ -197,6 +197,8 @@ class ProfileSerializer(BaseUserSerializer):
             "last_name",
             "email",
             "phone",
+            "date_of_birth",
+            "manager",
             "department",
             "department_id",
             "department_name",
@@ -242,6 +244,8 @@ class UserSerializer(BaseUserSerializer):
             "last_name",
             "email",
             "phone",
+            "date_of_birth",
+            "manager",
 
             # ✅ TENANT
             "tenant_id",

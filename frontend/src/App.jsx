@@ -4,43 +4,51 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+// ---------- AUTH & COMMON ----------
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import Dashboard from "./pages/Dashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
-import AddressPage from "./pages/AddressPage";
 import ForgotPassword from "./pages/ForgotPassword";
 import VerifyOtp from "./pages/VerifyOtp";
+import LandingPage from "./pages/LandingPage";
+
+// ---------- USER ----------
+import Dashboard from "./pages/Dashboard";
+import AddressPage from "./pages/AddressPage";
 import ViewProfile from "./pages/ViewProfile";
 import ChangePassword from "./pages/ChangePassword";
 import EditProfilePage from "./pages/EditProfile";
-
-import EditUserPage from "./admin/EditUserPage";
-import AddUserPage from "./admin/AddUserPage";
-
-import AdminLayout from "./layouts/AdminLayout";
-import AdminDashboard from "./admin/AdminDashboard";
-import ManageUsers from "./admin/ManageUsers";
-import Reports from "./admin/Reports";
-import AdminSettings from "./admin/AdminSettings";
-import AdminProtectedRoute from "./components/AdminProtectedRoute";
-
-import UserLayout from "./layouts/UserLayout";
-
 import PlansPage from "./pages/PlansPage";
 import AIChat from "./pages/AIChat";
 import BillingPage from "./pages/BillingPage";
+import NotificationsChat from "./pages/NotificationsChat";
 
-import LandingPage from "./pages/LandingPage";
+// ---------- ADMIN ----------
+import AdminLayout from "./layouts/AdminLayout";
+import AdminDashboard from "./admin/AdminDashboard";
+import ManageUsers from "./admin/ManageUsers";
+import AddUserPage from "./admin/AddUserPage";
+import EditUserPage from "./admin/EditUserPage";
+import Reports from "./admin/Reports";
+import AdminSettings from "./admin/AdminSettings";
 import AdminBillingPage from "./admin/AdminBillingPage";
 
-import SuperAdminProtectedRoute from "./components/SuperAdminProtectedRoute";
+// ---------- SUPERADMIN ----------
 import SuperAdminLayout from "./layouts/SuperAdminLayout";
 import SuperAdminDashboard from "./superadmin/SuperAdminDashboard";
 import TenantList from "./superadmin/TenantList";
 import ManageAllUsers from "./superadmin/ManageAllUsers";
 import SuperAdminReports from "./superadmin/SuperAdminReports";
 import TenantReportPage from "./superadmin/TenantReportPage";
+import SuperAdminDatabase from "./superadmin/SuperAdminDatabase";
+import SuperAdminNotifications from "./superadmin/SuperAdminNotifications";
+
+// ---------- ROUTE GUARDS ----------
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import SuperAdminProtectedRoute from "./components/SuperAdminProtectedRoute";
+
+// ---------- LAYOUT ----------
+import UserLayout from "./layouts/UserLayout";
 
 function App() {
   const [user, setUser] = useState(() => {
@@ -51,7 +59,7 @@ function App() {
     }
   });
 
-  // Sync user across tabs / logout
+  // Sync user across tabs (login/logout)
   useEffect(() => {
     const handleStorage = (e) => {
       if (e.key === "user") {
@@ -62,6 +70,7 @@ function App() {
         }
       }
     };
+
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
@@ -89,19 +98,21 @@ function App() {
       <ToastContainer />
 
       <Routes>
-        {/* Root */}
+        {/* ---------- ROOT ---------- */}
         <Route
           path="/"
           element={user ? <Navigate to={getDefaultRoute()} /> : <LandingPage />}
         />
 
-        {/* Public auth routes */}
+        {/* ---------- PUBLIC AUTH ---------- */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
 
-        {/* ---------- USER ROUTES ---------- */}
+        {/* =====================================================
+            USER ROUTES
+        ===================================================== */}
         <Route
           path="/"
           element={
@@ -121,9 +132,15 @@ function App() {
           <Route path="account/plans" element={<PlansPage />} />
           <Route path="account/ai" element={<AIChat />} />
           <Route path="billing" element={<BillingPage />} />
+          <Route
+            path="notifications"
+            element={<NotificationsChat isAdmin={false} />}
+          />
         </Route>
 
-        {/* ---------- ADMIN ROUTES ---------- */}
+        {/* =====================================================
+            ADMIN ROUTES
+        ===================================================== */}
         <Route
           path="/admin"
           element={
@@ -145,9 +162,16 @@ function App() {
           <Route path="change-password" element={<ChangePassword />} />
           <Route path="reports" element={<Reports />} />
           <Route path="settings" element={<AdminSettings />} />
+          <Route path="billing" element={<AdminBillingPage />} />
+          <Route
+            path="notifications"
+            element={<NotificationsChat isAdmin={true} />}
+          />
         </Route>
 
-        {/* ---------- SUPERADMIN ROUTES ---------- */}
+        {/* =====================================================
+            SUPER ADMIN ROUTES
+        ===================================================== */}
         <Route
           path="/superadmin"
           element={
@@ -157,25 +181,15 @@ function App() {
           }
         >
           <Route path="dashboard" element={<SuperAdminDashboard />} />
+          <Route path="database" element={<SuperAdminDatabase />} />
+          <Route path="notifications" element={<SuperAdminNotifications />} />
           <Route path="tenants" element={<TenantList />} />
           <Route path="users" element={<ManageAllUsers />} />
           <Route path="reports" element={<SuperAdminReports />} />
           <Route path="reports/:tenantId" element={<TenantReportPage />} />
         </Route>
 
-        {/* Admin billing */}
-        <Route
-          path="/admin/billing"
-          element={
-            <AdminProtectedRoute>
-              <AdminLayout />
-            </AdminProtectedRoute>
-          }
-        >
-          <Route index element={<AdminBillingPage />} />
-        </Route>
-
-        {/* Catch-all */}
+        {/* ---------- FALLBACK ---------- */}
         <Route path="*" element={<Navigate to={getDefaultRoute()} />} />
       </Routes>
     </>
