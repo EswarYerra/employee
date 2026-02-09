@@ -1,12 +1,6 @@
 // src/layouts/UserLayout.jsx
 import React, { useContext, useEffect, useState } from "react";
-import {
-  Link,
-  NavLink,
-  Outlet,
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   FiHome,
   FiUser,
@@ -15,6 +9,7 @@ import {
   FiPackage,
   FiMenu,
   FiBell,
+  FiFileText,
 } from "react-icons/fi";
 
 import "./UserLayout.css";
@@ -30,12 +25,11 @@ export default function UserLayout() {
     () => (typeof window !== "undefined" ? window.innerWidth >= 768 : true)
   );
 
-  const storedUser =
-    user || JSON.parse(localStorage.getItem("user") || "null");
+  const storedUser = user || JSON.parse(localStorage.getItem("user") || "null");
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.replace("http://localhost:5173/");
+    navigate("/login");
   };
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
@@ -54,20 +48,19 @@ export default function UserLayout() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // ✅ AI permission (unchanged)
   const canUseAI =
     storedUser?.subscription?.can_use_ai === true ||
     storedUser?.subscription?.features?.can_use_ai === true;
 
   return (
     <div className="user-layout">
-      {/* BACKDROP */}
+      {/* BACKDROP for mobile */}
       <div
         className={`sidebar-backdrop ${isSidebarOpen ? "show" : ""}`}
         onClick={closeSidebar}
       />
 
-      {/* SIDEBAR */}
+      {/* LEFT SIDEBAR */}
       <aside className={`user-sidebar ${isSidebarOpen ? "open" : ""}`}>
         <h2 className="sidebar-title">User Panel</h2>
 
@@ -84,12 +77,7 @@ export default function UserLayout() {
             </Link>
           </li>
 
-          {/* ✅ Notifications (FIXED, no UI change) */}
-          <li
-            className={
-              location.pathname === "/notifications" ? "active" : ""
-            }
-          >
+          <li className={location.pathname === "/notifications" ? "active" : ""}>
             <NavLink to="/notifications" onClick={closeSidebar}>
               <FiBell className="icon" /> Notifications & Chat
             </NavLink>
@@ -105,6 +93,16 @@ export default function UserLayout() {
             </Link>
           </li>
 
+          <li
+            className={
+              location.pathname === "/account/kye-docs" ? "active" : ""
+            }
+          >
+            <Link to="/account/kye-docs" onClick={closeSidebar}>
+              <FiFileText className="icon" /> My KYE Docs
+            </Link>
+          </li>
+
           {canUseAI && (
             <li className={location.pathname === "/account/ai" ? "active" : ""}>
               <Link to="/account/ai" onClick={closeSidebar}>
@@ -115,7 +113,7 @@ export default function UserLayout() {
         </ul>
       </aside>
 
-      {/* CONTENT */}
+      {/* CONTENT AREA */}
       <main className="user-content">
         <header className="user-header">
           <div className="header-left">
@@ -129,7 +127,7 @@ export default function UserLayout() {
 
             <div className="header-logo-wrap">
               <img src={logo} alt="Evolvix logo" className="header-logo" />
-              <span className="header-logo-text">EVOLVIX</span>
+              <span className="header-logo-text">APTi WFM</span>
             </div>
           </div>
 

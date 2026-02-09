@@ -157,9 +157,15 @@ setMessageType("error");
         // 🔥 THESE ARE CRITICAL
         is_superadmin: Boolean(loginJson.is_superadmin),
         is_tenant_admin: Boolean(loginJson.is_tenant_admin),
-        is_admin: Boolean(loginJson.is_admin),
+        is_admin: typeof loginJson.is_admin !== "undefined"
+          ? Boolean(loginJson.is_admin)
+          : (Boolean(loginJson.is_tenant_admin) && !Boolean(loginJson.is_superadmin)),
       };
 
+      }
+      if (typeof profile.is_admin === "undefined") {
+        profile.is_admin =
+          Boolean(profile.is_tenant_admin) && !Boolean(profile.is_superadmin);
       }
 
       // Try to fetch subscription from candidate endpoints (some backends return 204)

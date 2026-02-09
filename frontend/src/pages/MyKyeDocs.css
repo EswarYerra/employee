@@ -1,0 +1,236 @@
+/* ===========================
+   PAGE WRAPPER
+=========================== */
+.kye-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #1f2937;
+}
+
+/* ===========================
+   HEADER
+=========================== */
+.kye-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.kye-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* ===========================
+   STATUS BADGE
+=========================== */
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.status-badge.incomplete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.complete {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* ===========================
+   PROGRESS CARD
+=========================== */
+.kye-progress-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+}
+
+.kye-progress-card p {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.progress-bar {
+  height: 10px;
+  width: 100%;
+  background: #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  transition: width 0.4s ease;
+}
+
+.kye-progress-card span {
+  display: block;
+  text-align: right;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ===========================
+   EMPLOYEE INFO CARD
+=========================== */
+.kye-info-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+
+.kye-info-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
+}
+
+/* GRID */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.info-grid div {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-grid label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 2px;
+}
+
+.info-grid span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+}
+
+/* ===========================
+   DOCUMENT TABLE OVERRIDES
+=========================== */
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.doc-table th {
+  background: #f9fafb;
+  text-align: left;
+  padding: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.doc-table td {
+  padding: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+.doc-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===========================
+   STATUS COLORS
+=========================== */
+.status.pending {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.status.approved {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.status.rejected {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.status.reupload_required {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.status.missing {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+/* ===========================
+   REUPLOAD REASON
+=========================== */
+.reupload-reason {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #b45309;
+  background: #fff7ed;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+/* ===========================
+   BUTTONS
+=========================== */
+button {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+@media (max-width: 768px) {
+  .kye-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}

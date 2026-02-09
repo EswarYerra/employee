@@ -84,10 +84,6 @@ urlpatterns = [
     path("check-username/", check_username),
     path("check-email/", check_email),
 
-    # Extra profile
-    path("profile/", ProfileAPIView.as_view(), name="profile"),
-
-
     # Invites
     path("invites/", create_invite),
     path("invites/validate/<str:code>/", validate_invite),
@@ -95,7 +91,6 @@ urlpatterns = [
 
     # Superadmin stats
     path("superadmin/stats/", superadmin_stats),
-
     # Superadmin DB Console
     path("superadmin/db/tables/", DbTablesView.as_view()),
     path("superadmin/db/schema/", DbSchemaView.as_view()),

@@ -1,17 +1,15 @@
-// src/api/axios.js
 import axios from "axios";
 
-// Take backend URL from env; fallback to localhost if missing
+// Base backend URL
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
+// Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
-// -----------------------------
-// Attach access token
-// -----------------------------
+// Attach access token to every request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("access");
@@ -23,9 +21,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// -----------------------------
-// Handle token refresh (CRITICAL)
-// -----------------------------
+// Handle token refresh (401 handling)
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -47,15 +43,12 @@ api.interceptors.response.use(
         );
 
         localStorage.setItem("access", res.data.access);
-
-        // retry original request
         originalRequest.headers.Authorization = `Bearer ${res.data.access}`;
         return api(originalRequest);
-      } catch (err) {
-        // refresh failed → force logout
+      } catch (refreshError) {
         localStorage.clear();
         window.location.href = "/login";
-        return Promise.reject(err);
+        return Promise.reject(refreshError);
       }
     }
 

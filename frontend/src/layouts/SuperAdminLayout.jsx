@@ -40,7 +40,7 @@ export default function SuperAdminLayout() {
             Users
           </NavLink>
 
-          {/* 🔥 NEW: Reports */}
+          {/* Reports */}
           <NavLink to="/superadmin/reports" className={linkClass}>
             Reports
           </NavLink>
@@ -58,3 +58,4 @@ export default function SuperAdminLayout() {
     </div>
   );
 }
+

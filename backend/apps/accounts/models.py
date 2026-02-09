@@ -79,6 +79,7 @@ class User(AbstractUser):
         on_delete=models.SET_NULL,
         related_name="direct_reports",
     )
+    
 
     def __str__(self):
         return self.username
@@ -180,3 +181,4 @@ class DbAuditLog(models.Model):
 
     class Meta:
         db_table = "db_audit_log"
+

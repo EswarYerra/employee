@@ -1,0 +1,149 @@
+/* =========================
+   Document Checklist Table
+========================= */
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Header */
+.doc-table thead th {
+  text-align: left;
+  padding: 12px;
+  background: #f9fafb;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Rows */
+.doc-table tbody td {
+  padding: 12px;
+  font-size: 14px;
+  color: #111827;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.doc-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+/* =========================
+   Status Badges
+========================= */
+
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status.approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =========================
+   Action Buttons
+========================= */
+
+.doc-table button {
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+/* Upload button – PRIMARY (black) */
+.doc-table button:first-child {
+  background: #000;
+  color: #fff;
+  font-weight: 600;
+}
+
+.doc-table button:first-child:hover {
+  background: #111;
+}
+
+/* View & Download buttons */
+.doc-table button:not(:first-child) {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.doc-table button:not(:first-child):hover {
+  background: #e5e7eb;
+}
+
+/* Icon buttons (👁 ⬇) */
+.doc-table button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================
+   Responsive (optional)
+========================= */
+
+@media (max-width: 768px) {
+  .doc-table thead {
+    display: none;
+  }
+
+  .doc-table tbody tr {
+    display: block;
+    margin-bottom: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  .doc-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    border: none;
+    padding: 6px 0;
+  }
+}
+.status.pending { color: orange; }
+.status.approved { color: green; }
+.status.rejected { color: red; }
+.status.reupload_required { color: #d97706; }
+.status.missing { color: gray; }
+
+.reupload-reason {
+  color: #b91c1c;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.expired-badge {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #fff;
+  background: #111827;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}

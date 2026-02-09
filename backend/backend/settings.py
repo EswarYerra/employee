@@ -34,6 +34,9 @@ INSTALLED_APPS = [
     "apps.ai_chat",
     "apps.reports",
     "apps.notifications",
+    "apps.kye",
+    "apps.documents.apps.DocumentsConfig",
+    "apps.employee",
 ]
 
 
@@ -135,6 +138,8 @@ TEMPLATES = [
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ✅ EMAIL CONFIGURATION — REAL EMAIL (SMTP)

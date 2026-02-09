@@ -1,0 +1,126 @@
+.admin-doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  margin-top: 20px;
+}
+
+.admin-doc-table thead {
+  background-color: #f3f4f6;
+}
+
+.admin-doc-table th,
+.admin-doc-table td {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 14px;
+  color: #374151;
+}
+
+.admin-doc-table th {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.admin-doc-table tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-doc-table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+/* Buttons */
+.admin-doc-table button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  background-color: #e5e7eb;
+  transition: all 0.2s ease;
+}
+
+.admin-doc-table button:hover {
+  background-color: #d1d5db;
+}
+
+.admin-doc-table button:nth-child(1) {
+  background-color: #e0f2fe;
+}
+
+.admin-doc-table button:nth-child(2) {
+  background-color: #ecfeff;
+}
+
+.admin-doc-table button:nth-child(3) {
+  background-color: #dcfce7;
+}
+
+.admin-doc-table button:nth-child(4) {
+  background-color: #fee2e2;
+}
+
+.admin-doc-table button:nth-child(5) {
+  background-color: #fff7ed;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal {
+  background: #ffffff;
+  padding: 20px;
+  width: 420px;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.modal h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.modal textarea {
+  resize: none;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 14px;
+}
+
+.modal button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.modal button:first-child {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.modal button:first-child:hover {
+  background-color: #1d4ed8;
+}
+
+.modal button:last-child {
+  background-color: #e5e7eb;
+}

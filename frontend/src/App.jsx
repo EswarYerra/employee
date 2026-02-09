@@ -21,6 +21,7 @@ import PlansPage from "./pages/PlansPage";
 import AIChat from "./pages/AIChat";
 import BillingPage from "./pages/BillingPage";
 import NotificationsChat from "./pages/NotificationsChat";
+import MyKyeDocs from "./pages/MyKyeDocs";
 
 // ---------- ADMIN ----------
 import AdminLayout from "./layouts/AdminLayout";
@@ -31,6 +32,9 @@ import EditUserPage from "./admin/EditUserPage";
 import Reports from "./admin/Reports";
 import AdminSettings from "./admin/AdminSettings";
 import AdminBillingPage from "./admin/AdminBillingPage";
+import AdminKYE from "./admin/AdminKYE";
+import AdminDocuments from "./admin/AdminDocuments.jsx";
+import AdminDocumentsList from "./admin/AdminDocumentsList";
 
 // ---------- SUPERADMIN ----------
 import SuperAdminLayout from "./layouts/SuperAdminLayout";
@@ -59,7 +63,7 @@ function App() {
     }
   });
 
-  // Sync user across tabs (login/logout)
+  // Sync user across tabs / logout
   useEffect(() => {
     const handleStorage = (e) => {
       if (e.key === "user") {
@@ -70,7 +74,6 @@ function App() {
         }
       }
     };
-
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
@@ -98,21 +101,19 @@ function App() {
       <ToastContainer />
 
       <Routes>
-        {/* ---------- ROOT ---------- */}
+        {/* ROOT */}
         <Route
           path="/"
           element={user ? <Navigate to={getDefaultRoute()} /> : <LandingPage />}
         />
 
-        {/* ---------- PUBLIC AUTH ---------- */}
+        {/* PUBLIC AUTH */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
 
-        {/* =====================================================
-            USER ROUTES
-        ===================================================== */}
+        {/* USER ROUTES */}
         <Route
           path="/"
           element={
@@ -131,6 +132,7 @@ function App() {
           <Route path="change-password" element={<ChangePassword />} />
           <Route path="account/plans" element={<PlansPage />} />
           <Route path="account/ai" element={<AIChat />} />
+          <Route path="account/kye-docs" element={<MyKyeDocs />} />
           <Route path="billing" element={<BillingPage />} />
           <Route
             path="notifications"
@@ -138,9 +140,7 @@ function App() {
           />
         </Route>
 
-        {/* =====================================================
-            ADMIN ROUTES
-        ===================================================== */}
+        {/* ADMIN ROUTES */}
         <Route
           path="/admin"
           element={
@@ -167,11 +167,12 @@ function App() {
             path="notifications"
             element={<NotificationsChat isAdmin={true} />}
           />
+          <Route path="kye" element={<AdminKYE />} />
+          <Route path="documents" element={<AdminDocumentsList />} />
+          <Route path="documents/:userId" element={<AdminDocuments />} />
         </Route>
 
-        {/* =====================================================
-            SUPER ADMIN ROUTES
-        ===================================================== */}
+        {/* SUPER ADMIN ROUTES */}
         <Route
           path="/superadmin"
           element={
@@ -189,7 +190,7 @@ function App() {
           <Route path="reports/:tenantId" element={<TenantReportPage />} />
         </Route>
 
-        {/* ---------- FALLBACK ---------- */}
+        {/* FALLBACK */}
         <Route path="*" element={<Navigate to={getDefaultRoute()} />} />
       </Routes>
     </>

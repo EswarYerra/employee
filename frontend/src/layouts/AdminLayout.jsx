@@ -1,4 +1,3 @@
-// src/layouts/AdminLayout.jsx
 import React, { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import {
@@ -10,6 +9,7 @@ import {
   LogOut,
   Menu,
   Bell,
+  FileText,
 } from "lucide-react";
 
 import "./AdminLayout.css";
@@ -22,20 +22,17 @@ export default function AdminLayout() {
   const [permissions, setPermissions] = useState([]);
   const [initial, setInitial] = useState("A");
   const [avatarColor, setAvatarColor] = useState("#0b2349");
-  const [userData, setUserData] = useState(null);
   const [isTenantAdmin, setIsTenantAdmin] = useState(false);
-
-  // ✅ MISSING STATE (CRITICAL FIX)
-  const [isSidebarOpen, setSidebarOpen] = useState(
+  const [isSidebarOpen, setIsSidebarOpen] = useState(
     () => (typeof window !== "undefined" ? window.innerWidth >= 768 : true)
   );
 
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
-        setSidebarOpen(true);
+        setIsSidebarOpen(true);
       } else {
-        setSidebarOpen(false);
+        setIsSidebarOpen(false);
       }
     };
     handleResize();
@@ -51,8 +48,6 @@ export default function AdminLayout() {
     }
 
     const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-
-    setUserData(storedUser);
     setIsTenantAdmin(!!storedUser.is_tenant_admin);
 
     const name =
@@ -82,8 +77,7 @@ export default function AdminLayout() {
       "#00897B",
       "#6D4C41",
     ];
-    const index = (char.charCodeAt(0) - 65) % colors.length;
-    return colors[index];
+    return colors[(char.charCodeAt(0) - 65) % colors.length];
   };
 
   const handleLogout = () => {
@@ -91,21 +85,25 @@ export default function AdminLayout() {
     navigate("/login");
   };
 
-  const toggleSidebar = () => setSidebarOpen((prev) => !prev);
-  const closeSidebar = () => setSidebarOpen(false);
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const closeSidebar = () => setIsSidebarOpen(false);
 
   return (
-    <div className="admin-layout">
-      <aside className={`admin-sidebar ${isSidebarOpen ? "open" : ""}`}>
+    <div className={`admin-layout ${isSidebarOpen ? "sidebar-open" : ""}`}>
+      {isSidebarOpen && (
+        <div className="sidebar-backdrop" onClick={closeSidebar} />
+      )}
+
+      <aside className="admin-sidebar">
         <h2 className="sidebar-title">{panelName} Panel</h2>
 
         <nav className="sidebar-nav">
           <NavLink
             to="/admin/dashboard"
+            onClick={closeSidebar}
             className={({ isActive }) =>
               isActive ? "nav-link active" : "nav-link"
             }
-            onClick={closeSidebar}
           >
             <LayoutDashboard size={18} /> Dashboard
           </NavLink>
@@ -113,10 +111,10 @@ export default function AdminLayout() {
           {has("view_manage_user") && (
             <NavLink
               to="/admin/users"
+              onClick={closeSidebar}
               className={({ isActive }) =>
                 isActive ? "nav-link active" : "nav-link"
               }
-              onClick={closeSidebar}
             >
               <Users size={18} /> Manage Users
             </NavLink>
@@ -124,23 +122,34 @@ export default function AdminLayout() {
 
           {isTenantAdmin && (
             <NavLink
-              to="/admin/billing"
+              to="/admin/documents"
+              onClick={closeSidebar}
               className={({ isActive }) =>
                 isActive ? "nav-link active" : "nav-link"
               }
+            >
+              <FileText size={18} /> KYE Documents
+            </NavLink>
+          )}
+
+          {isTenantAdmin && (
+            <NavLink
+              to="/admin/billing"
               onClick={closeSidebar}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
             >
               <CreditCard size={18} /> Plans & Billing
             </NavLink>
           )}
 
-          {/* ✅ Notifications (FIXED) */}
           <NavLink
             to="/admin/notifications"
+            onClick={closeSidebar}
             className={({ isActive }) =>
               isActive ? "nav-link active" : "nav-link"
             }
-            onClick={closeSidebar}
           >
             <Bell size={18} /> Notifications & Chat
           </NavLink>
@@ -148,10 +157,10 @@ export default function AdminLayout() {
           {has("view_reports") && (
             <NavLink
               to="/admin/reports"
+              onClick={closeSidebar}
               className={({ isActive }) =>
                 isActive ? "nav-link active" : "nav-link"
               }
-              onClick={closeSidebar}
             >
               <BarChart2 size={18} /> Reports
             </NavLink>
@@ -162,10 +171,10 @@ export default function AdminLayout() {
             has("manage_departments")) && (
             <NavLink
               to="/admin/settings"
+              onClick={closeSidebar}
               className={({ isActive }) =>
                 isActive ? "nav-link active" : "nav-link"
               }
-              onClick={closeSidebar}
             >
               <Settings size={18} /> Settings
             </NavLink>
@@ -185,11 +194,7 @@ export default function AdminLayout() {
 
           <span className="header-title">Welcome, {adminName}</span>
 
-          <div
-            className="profile-box"
-            onClick={() => navigate("/admin/profile")}
-            style={{ cursor: "pointer" }}
-          >
+          <div className="profile-box" onClick={() => navigate("/admin/profile")}>
             <div className="avatar" style={{ backgroundColor: avatarColor }}>
               {initial}
             </div>

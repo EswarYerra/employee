@@ -216,4 +216,77 @@
 
 .edit-profile-header {
   margin-bottom: 18px;
+  
+}
+
+/* ====== Document Actions ====== */
+.doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e0e6f0;
+  border-radius: 10px;
+  background: #f9fbff;
+}
+
+.doc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doc-type {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.doc-name {
+  font-size: 13px;
+  color: #475569;
+  word-break: break-all;
+}
+
+.doc-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.doc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #1e40af;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.doc-icon:hover {
+  background: #1e40af;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.doc-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.doc-missing {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 600px) {
+  .doc-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

@@ -1,0 +1,103 @@
+.admin-kye-wrapper {
+  padding: 24px;
+}
+
+.admin-kye-wrapper h2 {
+  color: #003691;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  color: #6b7280;
+  margin-bottom: 20px;
+}
+
+.kye-table {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.kye-header-row,
+.kye-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1.5fr;
+  gap: 12px;
+  padding: 14px 18px;
+  align-items: center;
+}
+
+.kye-header-row {
+  background: #f0f4ff;
+  font-weight: 600;
+  color: #003691;
+  border-radius: 14px 14px 0 0;
+}
+
+.kye-row {
+  border-top: 1px solid #e5ecff;
+}
+
+.status {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.status.approved { color: #1e9b57; }
+.status.pending { color: #b58a00; }
+.status.rejected { color: #c0392b; }
+
+.approve-btn {
+  background: #003691;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin-right: 6px;
+}
+
+.reject-btn {
+  background: #ffeaea;
+  color: #c0392b;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.cancel-btn {
+  background: #e5ecff;
+  color: #003691;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.reject-box {
+  grid-column: 1 / -1;
+  padding: 12px 0;
+}
+
+.reject-box textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #c7d2fe;
+}
+
+.reject-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 10px;
+}
+
+.kye-empty {
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
+}
+.info-text {
+  font-size: 12px;
+  color: #b45309;
+  font-weight: 600;
+}

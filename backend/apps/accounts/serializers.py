@@ -1,7 +1,9 @@
 # backend/apps/accounts/serializers.py
 
+import uuid
+from django.utils import timezone
 from rest_framework import serializers
-from .models import User, Department, Role, Tenant
+from .models import User, Department, Role, Tenant, UserInvite
 
 from .models_permissions import get_effective_permissions, DepartmentPermission
 
@@ -222,7 +224,6 @@ class ProfileSerializer(BaseUserSerializer):
         read_only_fields = [
             "id",
             "is_active",
-            "is_admin",
             "is_staff",
             "is_superuser",
             "date_joined",
@@ -309,7 +310,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        from .models import Tenant, UserInvite
         password = validated_data.pop("password")
         
         invite_code = validated_data.pop("invite_code", None)
@@ -519,3 +519,4 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
         user.set_password(password)
         user.save()
         return user
+

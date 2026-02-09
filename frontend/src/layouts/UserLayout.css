@@ -17,8 +17,8 @@
   top: 0;
   bottom: 0;
   width: 240px;
-  background: #0b2349;   /* lighter blue */
-  color: white;
+  background: #0b2349;
+  color: #ffffff;
   padding: 25px 15px;
   display: flex;
   flex-direction: column;
@@ -59,8 +59,8 @@
 
 .sidebar-menu li.active a,
 .sidebar-menu li a:hover {
-  background: #314a7d;   /* hover/active */
-  color: #fff;
+  background: #314a7d;
+  color: #ffffff;
 }
 
 /* CONTENT: push it to the right of sidebar on desktop */
@@ -76,13 +76,46 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
+  background: #003691;
   padding: 12px 18px;
   border-radius: 10px;
   margin-bottom: 18px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   font-weight: 600;
-  color: #003691;
+  color: #ffffff;
+}
+
+/* Left side: hamburger + logo */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Logo group */
+.header-logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-logo {
+  height: 34px;
+  width: auto;
+}
+
+.header-logo-text {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Right side: welcome + logout */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 /* Hamburger button – hidden on desktop */
@@ -90,14 +123,14 @@
   display: none;
   border: none;
   background: transparent;
+  color: #ffffff;
   cursor: pointer;
-  margin-right: 10px;
 }
 
 .header-logout-btn {
   background: transparent;
   border: none;
-  color: #f7f8f8;
+  color: #ffffff;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -108,16 +141,14 @@
 }
 
 .header-logout-btn:hover {
-  background: #f60505;
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .user-page-container {
   padding-top: 6px;
 }
 
-/* =========================================
-   MOBILE: make sidebar a drawer + sticky header
-   ========================================= */
+/* MOBILE: make sidebar a drawer + sticky header */
 @media (max-width: 768px) {
   .user-layout {
     display: block;
@@ -147,7 +178,7 @@
   .user-content {
     margin-left: 0;
     padding: 16px;
-    padding-top: 70px; /* room for fixed header */
+    padding-top: 70px;
   }
 
   .user-header {
@@ -164,62 +195,5 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-}
-/* Top bar */
-.user-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 20px;
-  background: #003691; /* Evolvix blue */
-  color: #ffffff;
-}
-
-/* Left side: hamburger + logo */
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-/* Logo group */
-.header-logo-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-logo {
-  height: 34px;          /* adjust size if needed */
-  width: auto;
-}
-
-.header-logo-text {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-/* Right side: welcome + logout */
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-/* Existing button can keep your old styles, add if missing: */
-.header-menu-btn {
-  border: none;
-  background: transparent;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-/* Responsive: hide menu button on large screens if you want */
-@media (min-width: 768px) {
-  .header-menu-btn {
-    display: none;
   }
 }

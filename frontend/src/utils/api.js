@@ -1,4 +1,4 @@
-// ✅ src/utils/api.js
+//  src/utils/api.js
 import axios from "axios";
 
 // Backend URL from env; fallback to localhost
@@ -9,14 +9,14 @@ const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
-// ✅ Always attach token
+//  Always attach token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("access");
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// ✅ Auto refresh token if expired (401)
+//  Auto refresh token if expired (401)
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
@@ -49,3 +49,4 @@ api.interceptors.response.use(
 );
 
 export default api;
+
