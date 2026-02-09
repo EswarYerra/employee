@@ -21,6 +21,8 @@ export default function SuperAdminDatabase() {
   const [filters, setFilters] = useState({});
   const [sortBy, setSortBy] = useState("");
   const [sortDir, setSortDir] = useState("asc");
+  const [showFilters, setShowFilters] = useState(false);
+  const [activeFilterCol, setActiveFilterCol] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [total, setTotal] = useState(0);
@@ -145,6 +147,16 @@ export default function SuperAdminDatabase() {
       setSortBy(col);
       setSortDir("asc");
     }
+  };
+
+  const toggleFilterForCol = (col) => {
+    if (showFilters && activeFilterCol === col) {
+      setShowFilters(false);
+      setActiveFilterCol("");
+      return;
+    }
+    setShowFilters(true);
+    setActiveFilterCol(col);
   };
 
   const toggleSelectAll = (checked) => {
@@ -534,25 +546,44 @@ export default function SuperAdminDatabase() {
                     className="sticky sortable"
                     onClick={() => toggleSort(c.name)}
                   >
-                    <span>{c.name}</span>
-                    {sortBy === c.name && (
-                      <span className="sort-indicator">
-                        {sortDir === "asc" ? "▲" : "▼"}
-                      </span>
-                    )}
+                    <div className="th-content">
+                      <span>{c.name}</span>
+                      {sortBy === c.name && (
+                        <span className="sort-indicator">
+                          {sortDir === "asc" ? "▲" : "▼"}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      className="filter-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFilterForCol(c.name);
+                      }}
+                      title="Filter"
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M3 5h18l-7 8v5l-4 2v-7L3 5z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </button>
                   </th>
                 ))}
                 <th className="sticky actions-col">Actions</th>
               </tr>
-              <tr>
-                {pkCol && <th className="filter-row" />}
-                {columns.map((c) => (
-                  <th key={`${c.name}-filter`} className="filter-row">
-                    {renderFilterInput(c)}
-                  </th>
-                ))}
-                <th className="filter-row" />
-              </tr>
+              {showFilters && (
+                <tr>
+                  {pkCol && <th className="filter-row" />}
+                  {columns.map((c) => (
+                    <th key={`${c.name}-filter`} className="filter-row">
+                      {activeFilterCol === c.name ? renderFilterInput(c) : null}
+                    </th>
+                  ))}
+                  <th className="filter-row" />
+                </tr>
+              )}
             </thead>
             <tbody>
               {records.map((row) => (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, MessageCircle, Plus } from "lucide-react";
+import { Bell, MessageCircle, Plus, ThumbsUp, MessageSquare, Pin, MoreHorizontal, Link2 } from "lucide-react";
 import axios from "../api/axios";
 import "./NotificationsChat.css";
 
@@ -20,6 +20,7 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
   const [templates, setTemplates] = useState([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [previewData, setPreviewData] = useState(null);
+  const [attachmentUrl, setAttachmentUrl] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [scheduledList, setScheduledList] = useState([]);
   const [commentsOpen, setCommentsOpen] = useState({});
@@ -74,7 +75,16 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
     id: null,
     name: "",
     kind: "",
+    message: "",
   });
+  const [editState, setEditState] = useState({
+    open: false,
+    id: null,
+    title: "",
+    message: "",
+    attachment_url: "",
+  });
+  const [feedMenuOpen, setFeedMenuOpen] = useState(null);
 
   const currentUserId = useMemo(() => {
     try {
@@ -340,6 +350,7 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
     role_id: sendScope === "role" ? Number(selectedRoleId) : null,
     template_id: selectedTemplateId ? Number(selectedTemplateId) : null,
     scheduled_at: scheduledAt ? toIsoWithOffset(scheduledAt) : null,
+    attachment_url: attachmentUrl || null,
     ...extra,
   });
 
@@ -409,6 +420,7 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
       setSelectedTemplateId("");
       setSendScope("all");
       setScheduledAt("");
+      setAttachmentUrl("");
       setPreviewData(null);
       loadFeed();
     } catch (err) {
@@ -430,6 +442,7 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
     try {
       await axios.post("/api/notifications/send/", buildPayload());
       setScheduledAt("");
+      setAttachmentUrl("");
       loadScheduled();
     } catch (err) {
       console.error("Schedule failed:", err);
@@ -607,6 +620,101 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
     }
   };
 
+  const deleteFeedNotification = async (notifId) => {
+    try {
+      await axios.delete(`/api/notifications/delete/${notifId}/`);
+      setFeed((prev) => prev.filter((n) => n.id !== notifId));
+      setSuccess("Notification deleted");
+    } catch (err) {
+      console.error("Delete notification failed:", err);
+      setError("Failed to delete notification");
+    }
+  };
+
+  const markAllRead = async () => {
+    try {
+      await axios.post("/api/notifications/read-all/");
+      setFeed((prev) => prev.map((n) => ({ ...n, unread: false })));
+    } catch (err) {
+      console.error("Mark all read failed:", err);
+    }
+  };
+
+  const markRead = async (notifId) => {
+    try {
+      await axios.post(`/api/notifications/read/${notifId}/`);
+      setFeed((prev) =>
+        prev.map((n) => (n.id === notifId ? { ...n, unread: false } : n))
+      );
+    } catch (err) {
+      console.error("Mark read failed:", err);
+    }
+  };
+
+  const toggleReaction = async (notifId, emoji) => {
+    try {
+      const res = await axios.post(`/api/notifications/react/${notifId}/`, { emoji });
+      const counts = res.data?.counts || {};
+      const userReactions = res.data?.user_reactions || [];
+      setFeed((prev) =>
+        prev.map((n) =>
+          n.id === notifId ? { ...n, reactions: counts, user_reactions: userReactions } : n
+        )
+      );
+    } catch (err) {
+      console.error("Reaction failed:", err);
+    }
+  };
+
+  const copyLink = async (notifId) => {
+    try {
+      const url = `${window.location.origin}/notifications?notif=${notifId}`;
+      await navigator.clipboard.writeText(url);
+      setSuccess("Link copied");
+    } catch (err) {
+      console.error("Copy link failed:", err);
+      setError("Failed to copy link");
+    }
+  };
+
+  const openEditNotification = (n) => {
+    setEditState({
+      open: true,
+      id: n.id,
+      title: n.title || "",
+      message: n.message || "",
+      attachment_url: n.attachment_url || "",
+    });
+  };
+
+  const saveEditNotification = async () => {
+    if (!editState.id) return;
+    try {
+      await axios.put(`/api/notifications/edit/${editState.id}/`, {
+        title: editState.title,
+        message: editState.message,
+        attachment_url: editState.attachment_url,
+      });
+      setFeed((prev) =>
+        prev.map((n) =>
+          n.id === editState.id
+            ? {
+                ...n,
+                title: editState.title,
+                message: editState.message,
+                attachment_url: editState.attachment_url,
+              }
+            : n
+        )
+      );
+      setEditState({ open: false, id: null, title: "", message: "", attachment_url: "" });
+      setSuccess("Notification updated");
+    } catch (err) {
+      console.error("Edit notification failed:", err);
+      setError("Failed to update notification");
+    }
+  };
+
   const loadGroupMessages = async (groupId) => {
     if (!groupId) return;
     setChatLoading(true);
@@ -709,6 +817,8 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
       await deleteReminder(id);
     } else if (kind === "event") {
       await deleteCustomEvent(id);
+    } else if (kind === "notification") {
+      await deleteFeedNotification(id);
     }
     setConfirmState({ open: false, id: null, name: "", kind: "" });
   };
@@ -764,6 +874,10 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
   const unreadTotal = useMemo(
     () => Object.values(chatUnread).reduce((sum, n) => sum + n, 0),
     [chatUnread]
+  );
+  const unreadFeedCount = useMemo(
+    () => (feed || []).filter((n) => n.unread).length,
+    [feed]
   );
 
   const tenantAdminUsers = useMemo(
@@ -842,7 +956,7 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
           >
             <Bell size={16} />
             Notifications
-            {feed.length > 0 && <span className="tab-badge">{feed.length}</span>}
+            {unreadFeedCount > 0 && <span className="tab-badge">{unreadFeedCount}</span>}
           </button>
 
           <button
@@ -1016,6 +1130,12 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
               onChange={(e) => setMessage(e.target.value)}
             />
 
+            <input
+              placeholder="Attachment URL (optional)"
+              value={attachmentUrl}
+              onChange={(e) => setAttachmentUrl(e.target.value)}
+            />
+
             <div className="notif-actions">
               <button className="btn btn-primary" onClick={handleSendNow} disabled={loading}>
                 {loading ? "Sending..." : "Send Now"}
@@ -1044,6 +1164,11 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
           {/* FEED: RECENT */}
           {notifSubTab === "notifications" && (
           <>
+          <div className="feed-toolbar">
+            <button className="btn btn-ghost" onClick={markAllRead}>
+              Mark all read
+            </button>
+          </div>
           <div className="section-card">
             <div className="section-title">Recent Notifications</div>
             <div className="feed">
@@ -1052,32 +1177,110 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
               )}
 
               {feed.slice(0, 5).map((n) => (
-                <div key={n.id} className="feed-item">
+                <div
+                  key={n.id}
+                  className={`feed-item ${n.unread ? "unread" : ""}`}
+                  onClick={() => markRead(n.id)}
+                >
                   <div className="feed-header">
                     <div className="feed-title">
+                      {n.unread && <span className="unread-dot" />}
                       <b>{n.title}</b>
                       {n.pinned && <span className="pill">Pinned</span>}
                     </div>
-                    {n.created_at && (
-                      <span className="feed-time">{formatDateTime(n.created_at)}</span>
-                    )}
+                    <div className="feed-meta">
+                      {n.created_at && (
+                        <span className="feed-time">{formatDateTime(n.created_at)}</span>
+                      )}
+                      {isAdmin && (
+                        <div className="feed-menu">
+                          <button
+                            className="icon-btn"
+                            onClick={() =>
+                              setFeedMenuOpen((prev) => (prev === n.id ? null : n.id))
+                            }
+                          >
+                            <MoreHorizontal size={16} />
+                          </button>
+                          {feedMenuOpen === n.id && (
+                            <div className="feed-menu-dropdown">
+                              <button
+                                className="menu-item"
+                                onClick={() => {
+                                  setFeedMenuOpen(null);
+                                  openEditNotification(n);
+                                }}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="menu-item"
+                                onClick={() => {
+                                  setFeedMenuOpen(null);
+                                  copyLink(n.id);
+                                }}
+                              >
+                                Copy link
+                              </button>
+                              <button
+                                className="menu-item danger"
+                                onClick={() => {
+                                  setFeedMenuOpen(null);
+                                  setConfirmState({
+                                    open: true,
+                                    id: n.id,
+                                    name: n.title,
+                                    kind: "notification",
+                                    message: n.message,
+                                  });
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <p>{n.message}</p>
+                  {n.attachment_url && (
+                    <a className="attachment-link" href={n.attachment_url} target="_blank" rel="noreferrer">
+                      <Link2 size={14} /> Attachment
+                    </a>
+                  )}
                   <div className="feed-actions">
                     <button
                       className={`action-btn ${n.user_liked ? "active" : ""}`}
                       onClick={() => toggleLike(n.id)}
                     >
+                      <ThumbsUp size={14} />
                       Like {n.likes_count || 0}
                     </button>
                     <button className="action-btn" onClick={() => toggleComments(n.id)}>
+                      <MessageSquare size={14} />
                       Comment {n.comments_count || 0}
                     </button>
                     {isAdmin && (
                       <button className="action-btn" onClick={() => togglePin(n.id)}>
+                        <Pin size={14} />
                         {n.pinned ? "Unpin" : "Pin"}
                       </button>
                     )}
+                  </div>
+                  <div className="reaction-bar">
+                    {["👍", "🎉", "❤️"].map((emoji) => (
+                      <button
+                        key={`${n.id}-${emoji}`}
+                        className={`reaction-btn ${
+                          (n.user_reactions || []).includes(emoji) ? "active" : ""
+                        }`}
+                        onClick={() => toggleReaction(n.id, emoji)}
+                      >
+                        <span>{emoji}</span>
+                        <span>{(n.reactions && n.reactions[emoji]) || 0}</span>
+                      </button>
+                    ))}
                   </div>
 
                   {commentsOpen[n.id] && (
@@ -1118,17 +1321,78 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
             <div className="section-title">History</div>
             <div className="feed">
               {feed.slice(5, 5 + showHistoryCount).map((n) => (
-                <div key={n.id} className="feed-item">
+                <div
+                  key={n.id}
+                  className={`feed-item ${n.unread ? "unread" : ""}`}
+                  onClick={() => markRead(n.id)}
+                >
                   <div className="feed-header">
                     <div className="feed-title">
+                      {n.unread && <span className="unread-dot" />}
                       <b>{n.title}</b>
                       {n.pinned && <span className="pill">Pinned</span>}
                     </div>
-                    {n.created_at && (
-                      <span className="feed-time">{formatDateTime(n.created_at)}</span>
-                    )}
+                    <div className="feed-meta">
+                      {n.created_at && (
+                        <span className="feed-time">{formatDateTime(n.created_at)}</span>
+                      )}
+                      {isAdmin && (
+                        <div className="feed-menu">
+                          <button
+                            className="icon-btn"
+                            onClick={() =>
+                              setFeedMenuOpen((prev) => (prev === n.id ? null : n.id))
+                            }
+                          >
+                            <MoreHorizontal size={16} />
+                          </button>
+                          {feedMenuOpen === n.id && (
+                            <div className="feed-menu-dropdown">
+                              <button
+                                className="menu-item"
+                                onClick={() => {
+                                  setFeedMenuOpen(null);
+                                  openEditNotification(n);
+                                }}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="menu-item"
+                                onClick={() => {
+                                  setFeedMenuOpen(null);
+                                  copyLink(n.id);
+                                }}
+                              >
+                                Copy link
+                              </button>
+                              <button
+                                className="menu-item danger"
+                                onClick={() => {
+                                  setFeedMenuOpen(null);
+                                  setConfirmState({
+                                    open: true,
+                                    id: n.id,
+                                    name: n.title,
+                                    kind: "notification",
+                                    message: n.message,
+                                  });
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <p>{n.message}</p>
+                  {n.attachment_url && (
+                    <a className="attachment-link" href={n.attachment_url} target="_blank" rel="noreferrer">
+                      <Link2 size={14} /> Attachment
+                    </a>
+                  )}
                 </div>
               ))}
               {feed.length > 5 + showHistoryCount && (
@@ -1425,6 +1689,32 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
                       <strong>{s.title}</strong> — {s.status}
                     </div>
                     <div className="chat-muted">{formatDateTime(s.scheduled_at)}</div>
+                    <div className="list-actions">
+                      {s.status === "pending" && (
+                        <>
+                          <button
+                            className="btn btn-ghost"
+                            onClick={() =>
+                              axios.post(`/api/notifications/scheduled/${s.id}/action/`, {
+                                action: "send_now",
+                              }).then(loadScheduled)
+                            }
+                          >
+                            Send now
+                          </button>
+                          <button
+                            className="btn btn-danger"
+                            onClick={() =>
+                              axios.post(`/api/notifications/scheduled/${s.id}/action/`, {
+                                action: "cancel",
+                              }).then(loadScheduled)
+                            }
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1619,6 +1909,8 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
                 ? "Delete Reminder"
                 : confirmState.kind === "event"
                 ? "Delete Event"
+                : confirmState.kind === "notification"
+                ? "Delete Notification"
                 : "Delete Template"}
             </h4>
             <p>
@@ -1633,11 +1925,17 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
               </strong>
               ?
             </p>
+            {confirmState.kind === "notification" && confirmState.message && (
+              <div className="confirm-preview">
+                <div className="confirm-preview-title">{confirmState.name}</div>
+                <div className="confirm-preview-body">{confirmState.message}</div>
+              </div>
+            )}
             <div className="confirm-actions">
               <button
                 className="btn btn-ghost"
                 onClick={() =>
-                  setConfirmState({ open: false, id: null, name: "", kind: "" })
+                  setConfirmState({ open: false, id: null, name: "", kind: "", message: "" })
                 }
               >
                 Cancel
@@ -1647,6 +1945,54 @@ export default function NotificationsChat({ isAdmin, isSuperAdmin = false }) {
                 onClick={handleConfirmDelete}
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editState.open && (
+        <div className="confirm-overlay">
+          <div className="confirm-modal">
+            <h4>Edit Notification</h4>
+            <label>
+              Title
+              <input
+                value={editState.title}
+                onChange={(e) =>
+                  setEditState((prev) => ({ ...prev, title: e.target.value }))
+                }
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                value={editState.message}
+                onChange={(e) =>
+                  setEditState((prev) => ({ ...prev, message: e.target.value }))
+                }
+              />
+            </label>
+            <label>
+              Attachment URL (optional)
+              <input
+                value={editState.attachment_url}
+                onChange={(e) =>
+                  setEditState((prev) => ({ ...prev, attachment_url: e.target.value }))
+                }
+              />
+            </label>
+            <div className="confirm-actions">
+              <button
+                className="btn btn-ghost"
+                onClick={() =>
+                  setEditState({ open: false, id: null, title: "", message: "", attachment_url: "" })
+                }
+              >
+                Cancel
+              </button>
+              <button className="btn btn-primary" onClick={saveEditNotification}>
+                Save
               </button>
             </div>
           </div>

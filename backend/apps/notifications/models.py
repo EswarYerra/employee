@@ -12,6 +12,7 @@ class Notification(models.Model):
 
     title = models.CharField(max_length=255)
     message = models.TextField()
+    attachment_url = models.URLField(null=True, blank=True)
     sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_notifications')
     recipients = models.ManyToManyField(User, related_name='notifications')
     notif_type = models.CharField(max_length=10, choices=NOTIF_TYPES)
@@ -61,6 +62,25 @@ class ChatGroupMessage(models.Model):
         ordering = ["created_at"]
 
 
+class NotificationRead(models.Model):
+    notification = models.ForeignKey(Notification, on_delete=models.CASCADE, related_name="reads")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification_reads")
+    read_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("notification", "user")
+
+
+class NotificationReaction(models.Model):
+    notification = models.ForeignKey(Notification, on_delete=models.CASCADE, related_name="reactions")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification_reactions")
+    emoji = models.CharField(max_length=10)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("notification", "user", "emoji")
+
+
 class NotificationLike(models.Model):
     notification = models.ForeignKey(Notification, on_delete=models.CASCADE, related_name="likes")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification_likes")
@@ -93,6 +113,7 @@ class ScheduledNotification(models.Model):
     STATUS = (
         ("pending", "Pending"),
         ("sent", "Sent"),
+        ("canceled", "Canceled"),
     )
     scope = models.CharField(max_length=20, default="selected")
     title = models.CharField(max_length=255)

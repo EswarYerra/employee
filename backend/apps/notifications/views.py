@@ -12,6 +12,8 @@ from .models import (
     ChatGroup,
     ChatGroupMessage,
     NotificationLike,
+    NotificationRead,
+    NotificationReaction,
     NotificationComment,
     NotificationTemplate,
     ScheduledNotification,
@@ -125,7 +127,7 @@ def dispatch_due_scheduled(sender):
         )
         title = sched.title
         message = sched.message
-        _send_notification(
+        notif = _send_notification(
             sched.sender,
             title,
             message,
@@ -322,6 +324,8 @@ class SendNotificationView(APIView):
             send_smtp_email(title, message, [request.user.email])
             return Response({"success": True, "detail": "Test email sent."})
 
+        attachment_url = data.get("attachment_url")
+
         # Scheduled
         if scheduled_at:
             if isinstance(scheduled_at, str):
@@ -347,7 +351,7 @@ class SendNotificationView(APIView):
             return Response({"success": True, "scheduled_id": sched.id})
 
         # Immediate send
-        _send_notification(
+        notif = _send_notification(
             request.user,
             title,
             message,
@@ -356,6 +360,9 @@ class SendNotificationView(APIView):
             department_id=department_id,
             role_id=role_id,
         )
+        if attachment_url and notif:
+            notif.attachment_url = attachment_url
+            notif.save(update_fields=["attachment_url"])
         return Response({"success": True})
 
 
@@ -377,6 +384,87 @@ class FeedView(APIView):
             .order_by("-pinned", "-created_at")
         )
         return Response(NotificationSerializer(qs, many=True, context={"user": request.user}).data)
+
+
+class NotificationReadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, notif_id):
+        notif = Notification.objects.filter(id=notif_id).first()
+        if not notif:
+            return Response({"detail": "Not found"}, status=404)
+        NotificationRead.objects.get_or_create(notification=notif, user=request.user)
+        return Response({"success": True})
+
+
+class NotificationReadAllView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        qs = Notification.objects.filter(recipients=request.user)
+        existing = set(
+            NotificationRead.objects.filter(user=request.user).values_list("notification_id", flat=True)
+        )
+        to_create = [
+            NotificationRead(notification_id=n.id, user=request.user)
+            for n in qs
+            if n.id not in existing
+        ]
+        if to_create:
+            NotificationRead.objects.bulk_create(to_create, ignore_conflicts=True)
+        return Response({"success": True})
+
+
+class NotificationReactionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, notif_id):
+        notif = Notification.objects.filter(id=notif_id).first()
+        if not notif:
+            return Response({"detail": "Not found"}, status=404)
+        emoji = (request.data.get("emoji") or "").strip()
+        if not emoji:
+            return Response({"detail": "emoji required"}, status=400)
+        existing = NotificationReaction.objects.filter(
+            notification=notif, user=request.user, emoji=emoji
+        ).first()
+        if existing:
+            existing.delete()
+            reacted = False
+        else:
+            NotificationReaction.objects.create(
+                notification=notif, user=request.user, emoji=emoji
+            )
+            reacted = True
+        counts = {}
+        for row in NotificationReaction.objects.filter(notification=notif).values("emoji").annotate(c=Count("id")):
+            counts[row["emoji"]] = row["c"]
+        user_reactions = list(
+            NotificationReaction.objects.filter(notification=notif, user=request.user)
+            .values_list("emoji", flat=True)
+        )
+        return Response({"success": True, "reacted": reacted, "counts": counts, "user_reactions": user_reactions})
+
+
+class NotificationEditView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request, notif_id):
+        notif = Notification.objects.filter(id=notif_id).first()
+        if not notif:
+            return Response({"detail": "Not found"}, status=404)
+        if not (request.user.is_superadmin or request.user.is_tenant_admin or notif.sender_id == request.user.id):
+            return Response({"detail": "Not allowed"}, status=403)
+        title = (request.data.get("title") or "").strip()
+        message = (request.data.get("message") or "").strip()
+        attachment_url = request.data.get("attachment_url")
+        if title:
+            notif.title = title
+        if message:
+            notif.message = message
+        notif.attachment_url = attachment_url or None
+        notif.save()
+        return Response({"success": True})
 
 
 class ChatView(APIView):
@@ -560,6 +648,19 @@ class NotificationPinView(APIView):
         return Response({"success": True, "pinned": notif.pinned})
 
 
+class NotificationDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, notif_id):
+        notif = Notification.objects.filter(id=notif_id).first()
+        if not notif:
+            return Response({"detail": "Not found"}, status=404)
+        if not (request.user.is_superadmin or request.user.is_tenant_admin or notif.sender_id == request.user.id):
+            return Response({"detail": "Not allowed"}, status=403)
+        notif.delete()
+        return Response({"success": True})
+
+
 class NotificationTemplateView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -628,6 +729,41 @@ class ScheduledNotificationView(APIView):
     def get(self, request):
         qs = ScheduledNotification.objects.filter(sender=request.user).order_by("-created_at")
         return Response(ScheduledNotificationSerializer(qs, many=True).data)
+
+
+class ScheduledNotificationActionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, scheduled_id):
+        action = request.data.get("action")
+        sched = ScheduledNotification.objects.filter(id=scheduled_id, sender=request.user).first()
+        if not sched:
+            return Response({"detail": "Not found"}, status=404)
+        if action == "cancel":
+            sched.status = "canceled"
+            sched.save(update_fields=["status"])
+            return Response({"success": True})
+        if action == "send_now":
+            users = _resolve_recipients(
+                sched.sender,
+                sched.scope,
+                list(sched.recipients.values_list("id", flat=True)),
+                sched.department_id,
+                sched.role_id,
+            )
+            _send_notification(
+                sched.sender,
+                sched.title,
+                sched.message,
+                sched.notif_type,
+                users,
+                department_id=sched.department_id,
+                role_id=sched.role_id,
+            )
+            sched.status = "sent"
+            sched.save(update_fields=["status"])
+            return Response({"success": True})
+        return Response({"detail": "invalid action"}, status=400)
 
 
 class SystemEventView(APIView):

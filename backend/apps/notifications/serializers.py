@@ -1,5 +1,6 @@
 # backend/apps/notifications/serializers.py
 from rest_framework import serializers
+from django.db.models import Count
 from .models import (
     Notification,
     ChatMessage,
@@ -10,6 +11,8 @@ from .models import (
     SystemEvent,
     ReminderDefinition,
     CustomEvent,
+    NotificationRead,
+    NotificationReaction,
     ChatGroup,
     ChatGroupMessage,
 )
@@ -18,6 +21,9 @@ class NotificationSerializer(serializers.ModelSerializer):
     likes_count = serializers.SerializerMethodField()
     comments_count = serializers.SerializerMethodField()
     user_liked = serializers.SerializerMethodField()
+    unread = serializers.SerializerMethodField()
+    reactions = serializers.SerializerMethodField()
+    user_reactions = serializers.SerializerMethodField()
 
     class Meta:
         model = Notification
@@ -34,6 +40,27 @@ class NotificationSerializer(serializers.ModelSerializer):
         if not user or not user.is_authenticated:
             return False
         return obj.likes.filter(user=user).exists()
+
+    def get_unread(self, obj):
+        user = self.context.get("user")
+        if not user or not user.is_authenticated:
+            return False
+        return not NotificationRead.objects.filter(notification=obj, user=user).exists()
+
+    def get_reactions(self, obj):
+        qs = NotificationReaction.objects.filter(notification=obj)
+        counts = {}
+        for row in qs.values("emoji").annotate(c=Count("id")):
+            counts[row["emoji"]] = row["c"]
+        return counts
+
+    def get_user_reactions(self, obj):
+        user = self.context.get("user")
+        if not user or not user.is_authenticated:
+            return []
+        return list(
+            NotificationReaction.objects.filter(notification=obj, user=user).values_list("emoji", flat=True)
+        )
 
 class ChatMessageSerializer(serializers.ModelSerializer):
     sender_name = serializers.CharField(source='sender.username', read_only=True)
